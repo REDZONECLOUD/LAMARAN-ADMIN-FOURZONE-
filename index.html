@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fourzone — Sistem Terpadu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0c14;
+            --bg2: #111420;
+            --bg3: #161b2e;
+            --border: rgba(99,120,255,0.12);
+            --border2: rgba(99,120,255,0.22);
+            --text: #e8eaf6;
+            --text2: #8b90b5;
+            --text3: #545878;
+            --accent: #4f6ef7;
+            --accent2: #3a55e0;
+            --green: #22c55e;
+            --green2: #16a34a;
+            --red: #ef4444;
+            --red2: #dc2626;
+            --amber: #f59e0b;
+            --purple: #a78bfa;
+            --radius: 12px;
+            --radius-lg: 16px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* NAV */
+        nav {
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(10,12,20,0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            background: linear-gradient(135deg, #4f6ef7, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        .nav-right { display: flex; gap: 10px; align-items: center; }
+        .nav-user { display: none; gap: 10px; align-items: center; }
+        .nav-user.show { display: flex; }
+        .user-badge {
+            font-size: 13px;
+            color: var(--text2);
+            padding: 6px 12px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .role-badge-nav {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .role-super-admin { background: rgba(167,139,250,0.2); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+        .role-developer { background: rgba(79,110,247,0.2); color: var(--accent); border: 1px solid rgba(79,110,247,0.3); }
+        .role-user { background: rgba(139,144,181,0.15); color: var(--text2); border: 1px solid var(--border); }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent2); }
+        .btn-success { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+        .btn-success:hover { background: rgba(34,197,94,0.25); }
+        .btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+        .btn-danger:hover { background: rgba(239,68,68,0.25); }
+        .btn-purple { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+        .btn-purple:hover { background: rgba(167,139,250,0.25); }
+        .btn-sm { padding: 6px 14px; font-size: 13px; }
+        .btn-lg { padding: 12px 28px; font-size: 15px; font-weight: 600; border-radius: 10px; }
+        .btn-outline-primary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+        .btn-outline-primary:hover { background: rgba(79,110,247,0.1); }
+
+        /* MAIN LAYOUT */
+        main { max-width: 1100px; margin: 0 auto; padding: 40px 32px; }
+
+        /* CARDS */
+        .card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+        }
+        .card-sm { padding: 20px 24px; }
+
+        /* FORM */
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .form-control {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            outline: none;
+        }
+        .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,110,247,0.15); }
+        .form-control::placeholder { color: var(--text3); }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+        select.form-control { cursor: pointer; }
+
+        /* STATUS BADGE */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .badge-waiting { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+        .badge-acc { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+        .badge-tolak { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+
+        /* ALERT */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-danger { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: var(--red); }
+        .alert-success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2); color: var(--green); }
+        .alert-info { background: rgba(79,110,247,0.1); border: 1px solid rgba(79,110,247,0.2); color: #8fa8ff; }
+        .alert-discord { background: rgba(88,101,242,0.12); border: 1px solid rgba(88,101,242,0.3); color: #8fa8ff; }
+
+        /* STAT CARDS */
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+        .stat-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+        }
+        .stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 8px; }
+        .stat-num { font-size: 32px; font-weight: 700; }
+        .stat-num.blue { color: var(--accent); }
+        .stat-num.green { color: var(--green); }
+        .stat-num.red { color: var(--red); }
+
+        /* PELAMAR GRID */
+        .pelamar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+        .pelamar-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            transition: border-color 0.2s;
+        }
+        .pelamar-card:hover { border-color: var(--border2); }
+        .pelamar-card.status-diterima { border-left: 3px solid var(--green); }
+        .pelamar-card.status-ditolak { border-left: 3px solid var(--red); }
+        .pelamar-card.status-menunggu { border-left: 3px solid var(--amber); }
+        .pelamar-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .pelamar-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .pelamar-meta { font-size: 12px; color: var(--text2); display: flex; flex-direction: column; gap: 2px; }
+        .pelamar-meta span { display: flex; align-items: center; gap: 4px; }
+        .pelamar-alasan {
+            font-size: 13px;
+            color: var(--text2);
+            background: var(--bg3);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border-left: 2px solid var(--border2);
+            line-height: 1.5;
+        }
+
+        /* ROLE SECTION */
+        .role-section {
+            background: var(--bg3);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .role-section-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+        .role-select {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            outline: none;
+        }
+        .role-select:focus { border-color: var(--accent); }
+
+        .pelamar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* HOME PAGE */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(79,110,247,0.1);
+            border: 1px solid rgba(79,110,247,0.2);
+            color: #8fa8ff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 28px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .hero h1 {
+            font-size: 52px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #e8eaf6 30%, #8fa8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p { font-size: 18px; color: var(--text2); margin-bottom: 36px; }
+        .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 64px;
+        }
+        .feature-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+        }
+        .feature-icon {
+            width: 42px; height: 42px;
+            background: rgba(79,110,247,0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--accent);
+            margin-bottom: 14px;
+        }
+        .feature-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .feature-card p { font-size: 13px; color: var(--text2); }
+
+        /* STATUS MY APPLICATION */
+        .my-status-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            max-width: 560px;
+            margin: 60px auto;
+        }
+        .my-status-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .my-status-sub { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+        .status-detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .status-detail-row:last-child { border-bottom: none; }
+        .status-detail-row .label { color: var(--text2); }
+
+        /* DIVIDER */
+        .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+        /* PAGE HEADER */
+        .page-header { margin-bottom: 28px; }
+        .page-header h2 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+        .page-header p { font-size: 14px; color: var(--text2); }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text3);
+        }
+        .empty-state i { font-size: 48px; margin-bottom: 14px; display: block; }
+        .empty-state p { font-size: 15px; }
+
+        /* FILTER TABS */
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text2);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.15s;
+        }
+        .filter-btn.active, .filter-btn:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+        .filter-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(79,110,247,0.08); }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            width: 460px;
+            max-width: 90vw;
+            animation: fadeIn 0.2s ease;
+        }
+        .modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+        .modal p { font-size: 14px; color: var(--text2); margin-bottom: 22px; }
+        .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+
+        /* DISCORD LOG */
+        .discord-log {
+            background: #1e2030;
+            border: 1px solid rgba(88,101,242,0.25);
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .discord-log-header {
+            background: rgba(88,101,242,0.1);
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #8fa8ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(88,101,242,0.2);
+        }
+        .discord-log-body { padding: 12px 16px; max-height: 160px; overflow-y: auto; }
+        .discord-msg {
+            font-size: 12px;
+            color: var(--text2);
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            display: flex;
+            gap: 10px;
+            line-height: 1.5;
+        }
+        .discord-msg:last-child { border-bottom: none; }
+        .discord-msg-time { color: var(--text3); flex-shrink: 0; font-size: 11px; }
+        .discord-msg-text strong { color: var(--accent); }
+
+        /* ADMIN INFO */
+        .admin-info-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+        .admin-info-bar i { color: var(--purple); font-size: 18px; }
+
+        @media (max-width: 640px) {
+            main { padding: 24px 16px; }
+            nav { padding: 14px 16px; }
+            .hero h1 { font-size: 34px; }
+            .hero p { font-size: 15px; }
+            .stat-grid { grid-template-columns: 1fr; }
+            .features { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- MODAL KONFIRMASI -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal">
+        <h3 id="modal-title">Konfirmasi</h3>
+        <p id="modal-msg">Apakah Anda yakin?</p>
+        <div class="modal-btns">
+            <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+            <button class="btn btn-primary" id="modal-confirm-btn">Konfirmasi</button>
+        </div>
+    </div>
+</div>
+
+<!-- NAVIGASI -->
+<nav>
+    <div class="nav-inner">
+        <span class="logo" onclick="goHome()">FOURZONE</span>
+        <div class="nav-right">
+            <div class="nav-user" id="nav-user">
+                <span class="user-badge" id="user-display">
+                    <i class="ti ti-user"></i>
+                    <span id="user-name-nav"></span>
+                    <span class="role-badge-nav" id="role-badge-nav"></span>
+                </span>
+                <button class="btn btn-ghost btn-sm" onclick="logout()">
+                    <i class="ti ti-logout"></i> Keluar
+                </button>
+            </div>
+            <div id="nav-guest" class="nav-right">
+                <button onclick="navigate('login')" class="btn btn-ghost btn-sm"><i class="ti ti-login"></i> Login</button>
+                <button onclick="navigate('register')" class="btn btn-primary btn-sm"><i class="ti ti-user-plus"></i> Daftar</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main>
+
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+        <div class="hero">
+            <div class="hero-badge"><i class="ti ti-bolt"></i> Sistem Terpadu v2.0</div>
+            <h1>Kelola Komunitas<br>Dengan Mudah</h1>
+            <p>Platform manajemen lamaran dan komunitas yang modern, cepat, dan terintegrasi penuh.</p>
+            <div class="hero-btns">
+                <button onclick="navigateIfNotLoggedIn('form')" class="btn btn-primary btn-lg">
+                    <i class="ti ti-send"></i> Kirim Lamaran
+                </button>
+                <button onclick="navigate('login')" class="btn btn-ghost btn-lg">
+                    <i class="ti ti-shield-lock"></i> Login Admin
+                </button>
+            </div>
+        </div>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ti ti-file-text"></i></div>
+                <h3>Formulir Digital</h3>
+                <p>Pendaftaran anggota mudah dan cepat, langsung terkirim ke sistem.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ti ti-dashboard"></i></div>
+                <h3>Dashboard Admin</h3>
+                <p>Kelola semua lamaran masuk, terima, atau tolak dengan satu klik.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ti ti-brand-discord"></i></div>
+                <h3>Notifikasi Discord</h3>
+                <p>Admin mendapat notifikasi otomatis ke Discord setiap ada pelamar baru.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOGIN ADMIN -->
+    <section id="page-login" class="page">
+        <div style="max-width: 420px; margin: 60px auto;">
+            <div class="page-header" style="text-align:center;">
+                <div style="width:56px;height:56px;background:rgba(79,110,247,0.1);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--accent);margin:0 auto 16px;">
+                    <i class="ti ti-shield-lock"></i>
+                </div>
+                <h2>Login Admin</h2>
+                <p>Masuk ke panel administrasi Fourzone</p>
+            </div>
+            <div class="card">
+                <div id="login-alert"></div>
+                <div style="font-size:12px;color:var(--text3);background:var(--bg3);border-radius:8px;padding:10px 14px;margin-bottom:16px;">
+                    <strong style="color:var(--text2);"></strong><br>
+                    <code style="color:var(--purple);"></code><code style="color:var(--purple);"></code><br>
+                    <code style="color:var(--accent);"></code><code style="color:var(--accent);"></code>
+                </div>
+                <div class="form-group">
+                    <label for="in-user">Username</label>
+                    <input id="in-user" type="text" class="form-control" placeholder="Masukkan username">
+                </div>
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label for="in-pass">Password</label>
+                    <input id="in-pass" type="password" class="form-control" placeholder="Masukkan password">
+                </div>
+                <button onclick="loginProcess()" class="btn btn-primary btn-lg" style="width:100%;">
+                    <i class="ti ti-login"></i> Masuk ke Dashboard
+                </button>
+                <hr class="divider">
+                <p style="font-size:13px;color:var(--text3);text-align:center;">Bukan admin? <a href="#" onclick="navigate('register')" style="color:var(--accent);text-decoration:none;">Daftar sebagai pelamar</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- REGISTER PELAMAR -->
+    <section id="page-register" class="page">
+        <div style="max-width: 480px; margin: 60px auto;">
+            <div class="page-header" style="text-align:center;">
+                <div style="width:56px;height:56px;background:rgba(34,197,94,0.1);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--green);margin:0 auto 16px;">
+                    <i class="ti ti-user-plus"></i>
+                </div>
+                <h2>Buat Akun Pelamar</h2>
+                <p>Daftarkan diri untuk mengajukan lamaran</p>
+            </div>
+            <div class="card">
+                <div id="register-alert"></div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input id="reg-username" type="text" class="form-control" placeholder="Pilih username unik">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input id="reg-password" type="password" class="form-control" placeholder="Buat password">
+                </div>
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label>Konfirmasi Password</label>
+                    <input id="reg-confirm" type="password" class="form-control" placeholder="Ulangi password">
+                </div>
+                <button onclick="registerProcess()" class="btn btn-success btn-lg" style="width:100%;">
+                    <i class="ti ti-user-check"></i> Buat Akun
+                </button>
+                <hr class="divider">
+                <p style="font-size:13px;color:var(--text3);text-align:center;">Sudah punya akun? <a href="#" onclick="navigate('login-pelamar')" style="color:var(--accent);text-decoration:none;">Login di sini</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOGIN PELAMAR -->
+    <section id="page-login-pelamar" class="page">
+        <div style="max-width: 420px; margin: 60px auto;">
+            <div class="page-header" style="text-align:center;">
+                <div style="width:56px;height:56px;background:rgba(167,139,250,0.1);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#a78bfa;margin:0 auto 16px;">
+                    <i class="ti ti-login"></i>
+                </div>
+                <h2>Login Pelamar</h2>
+                <p>Masuk untuk melihat status lamaran Anda</p>
+            </div>
+            <div class="card">
+                <div id="login-pelamar-alert"></div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input id="lp-username" type="text" class="form-control" placeholder="Username Anda">
+                </div>
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label>Password</label>
+                    <input id="lp-password" type="password" class="form-control" placeholder="Password Anda">
+                </div>
+                <button onclick="loginPelamar()" class="btn btn-outline-primary btn-lg" style="width:100%;">
+                    <i class="ti ti-login"></i> Masuk
+                </button>
+                <hr class="divider">
+                <p style="font-size:13px;color:var(--text3);text-align:center;">Belum punya akun? <a href="#" onclick="navigate('register')" style="color:var(--accent);text-decoration:none;">Daftar sekarang</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FORM LAMARAN -->
+    <section id="page-form" class="page">
+        <div style="max-width: 560px; margin: 40px auto;">
+            <div class="page-header" style="text-align:center;">
+                <div style="width:56px;height:56px;background:rgba(79,110,247,0.1);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--accent);margin:0 auto 16px;">
+                    <i class="ti ti-clipboard-list"></i>
+                </div>
+                <h2>Form Lamaran</h2>
+                <p>Isi data diri Anda dengan lengkap dan benar</p>
+            </div>
+            <div class="card">
+                <div id="form-alert"></div>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input id="form-nama" type="text" class="form-control" placeholder="Nama sesuai KTP">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Umur</label>
+                        <input id="form-umur" type="number" class="form-control" placeholder="Usia Anda" min="13" max="60">
+                    </div>
+                    <div class="form-group">
+                        <label>Asal Kota</label>
+                        <input id="form-kota" type="text" class="form-control" placeholder="Contoh: Jakarta">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Nomor WhatsApp</label>
+                    <input id="form-wa" type="text" class="form-control" placeholder="Contoh: 08123456789">
+                </div>
+                <div class="form-group" style="margin-bottom:20px;">
+                    <label>Alasan Bergabung</label>
+                    <textarea id="form-alasan" class="form-control" placeholder="Ceritakan motivasi Anda bergabung..."></textarea>
+                </div>
+                <button onclick="submitForm()" class="btn btn-primary btn-lg" style="width:100%;">
+                    <i class="ti ti-send"></i> Kirim Lamaran
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATUS PELAMAR -->
+    <section id="page-status" class="page">
+        <div class="my-status-card" id="status-content"></div>
+    </section>
+
+    <!-- DASHBOARD ADMIN -->
+    <section id="page-dashboard" class="page">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+            <div>
+                <h2><i class="ti ti-dashboard" style="color:var(--accent);margin-right:8px;"></i>Dashboard Admin</h2>
+                <p id="dashboard-subtitle">Kelola semua lamaran masuk</p>
+            </div>
+            <button onclick="logout()" class="btn btn-ghost btn-sm"><i class="ti ti-logout"></i> Logout</button>
+        </div>
+
+        <!-- Admin info bar -->
+        <div class="admin-info-bar" id="admin-info-bar">
+            <i class="ti ti-shield"></i>
+            <div>
+                <span id="admin-role-label" style="font-weight:600;"></span>
+                <span style="color:var(--text3);margin-left:8px;" id="admin-role-desc"></span>
+            </div>
+        </div>
+
+        <!-- Discord notification log -->
+        <div class="discord-log">
+            <div class="discord-log-header">
+                <i class="ti ti-brand-discord"></i>
+                Notifikasi Discord — #lamaran-baru
+                <span id="discord-count" style="margin-left:auto;background:rgba(88,101,242,0.2);padding:1px 8px;border-radius:10px;">0 pesan</span>
+            </div>
+            <div class="discord-log-body" id="discord-log-body">
+                <div style="font-size:12px;color:var(--text3);text-align:center;padding:12px 0;">Belum ada notifikasi masuk.</div>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-label"><i class="ti ti-users" style="margin-right:5px;"></i>Total Pelamar</div>
+                <div class="stat-num blue" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label"><i class="ti ti-circle-check" style="margin-right:5px;"></i>Diterima</div>
+                <div class="stat-num green" id="stat-acc">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label"><i class="ti ti-circle-x" style="margin-right:5px;"></i>Ditolak</div>
+                <div class="stat-num red" id="stat-tolak">0</div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterPelamar('semua', this)">Semua</button>
+            <button class="filter-btn" onclick="filterPelamar('Menunggu', this)">Menunggu</button>
+            <button class="filter-btn" onclick="filterPelamar('Diterima', this)">Diterima</button>
+            <button class="filter-btn" onclick="filterPelamar('Ditolak', this)">Ditolak</button>
+        </div>
+
+        <div id="list-pelamar"></div>
+    </section>
+
+</main>
+
+<script>
+    // ========================
+    // STATE
+    // ========================
+    let pelamar = [];
+    let users = [];
+    let currentUser = null;
+    let filterMode = 'semua';
+    let discordLogs = [];
+
+    // Admin accounts: role = 'super-admin' | 'developer'
+    const adminAccounts = [
+        { username: 'superadmin', password: 'super123', role: 'super-admin', displayName: 'Super Admin' },
+        { username: 'developer',  password: 'dev123',   role: 'developer',  displayName: 'Developer' }
+    ];
+
+    const DISCORD_ROLES = {
+        'user':        { label: 'User',        class: 'role-user' },
+        'member':      { label: 'Member',       class: 'role-acc' },
+        'super-admin': { label: 'Super Admin',  class: 'role-super-admin' },
+        'developer':   { label: 'Developer',    class: 'role-developer' }
+    };
+
+    // ========================
+    // NAVIGATION
+    // ========================
+    function navigate(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const el = document.getElementById('page-' + pageId);
+        if (el) el.classList.add('active');
+        updateNav();
+        clearAlerts();
+    }
+
+    function goHome() { navigate('home'); }
+
+    function navigateIfNotLoggedIn(pageId) {
+        if (!currentUser) {
+            navigate('register');
+            return;
+        }
+        navigate(pageId);
+    }
+
+    function updateNav() {
+        const navUser = document.getElementById('nav-user');
+        const navGuest = document.getElementById('nav-guest');
+        const userNameNav = document.getElementById('user-name-nav');
+        const roleBadgeNav = document.getElementById('role-badge-nav');
+
+        if (currentUser) {
+            navUser.classList.add('show');
+            navGuest.style.display = 'none';
+            userNameNav.textContent = currentUser.username;
+
+            if (currentUser.role === 'super-admin') {
+                roleBadgeNav.textContent = 'Super Admin';
+                roleBadgeNav.className = 'role-badge-nav role-super-admin';
+            } else if (currentUser.role === 'developer') {
+                roleBadgeNav.textContent = 'Developer';
+                roleBadgeNav.className = 'role-badge-nav role-developer';
+            } else {
+                const userObj = users.find(u => u.username === currentUser.username);
+                const r = userObj ? userObj.discordRole : 'user';
+                roleBadgeNav.textContent = DISCORD_ROLES[r]?.label || 'User';
+                roleBadgeNav.className = 'role-badge-nav role-user';
+            }
+        } else {
+            navUser.classList.remove('show');
+            navGuest.style.display = 'flex';
+        }
+    }
+
+    function clearAlerts() {
+        document.querySelectorAll('[id$="-alert"]').forEach(el => el.innerHTML = '');
+    }
+
+    // ========================
+    // ALERTS
+    // ========================
+    function showAlert(id, type, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const icons = { danger: 'ti-alert-circle', success: 'ti-circle-check', info: 'ti-info-circle', discord: 'ti-brand-discord' };
+        el.innerHTML = `<div class="alert alert-${type}"><i class="ti ${icons[type] || 'ti-info-circle'}"></i>${msg}</div>`;
+    }
+
+    // ========================
+    // DISCORD NOTIFICATION
+    // ========================
+    function sendDiscordNotif(type, data) {
+        const now = new Date();
+        const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+        let msg = '';
+        if (type === 'new_applicant') {
+            msg = `📋 Pelamar baru: <strong>${data.nama}</strong> dari <strong>${data.kota}</strong> — oleh @${data.username}`;
+        } else if (type === 'accepted') {
+            msg = `✅ Lamaran <strong>${data.nama}</strong> (${data.kota}) telah <strong style="color:var(--green);">diterima</strong> — diproses oleh @${currentUser.username}`;
+        } else if (type === 'rejected') {
+            msg = `❌ Lamaran <strong>${data.nama}</strong> (${data.kota}) telah <strong style="color:var(--red);">ditolak</strong> — diproses oleh @${currentUser.username}`;
+        } else if (type === 'role_changed') {
+            msg = `🎭 Role <strong>${data.username}</strong> diubah menjadi <strong>${data.newRole}</strong> — oleh @${currentUser.username}`;
+        }
+
+        discordLogs.push({ time, msg });
+        updateDiscordLog();
+
+        // Console log sebagai simulasi webhook
+        console.log('%c[Discord Webhook] ' + msg.replace(/<[^>]+>/g, ''), 'color: #5865F2; font-weight: bold;');
+    }
+
+    function updateDiscordLog() {
+        const body = document.getElementById('discord-log-body');
+        const counter = document.getElementById('discord-count');
+        if (!body) return;
+
+        if (discordLogs.length === 0) {
+            body.innerHTML = '<div style="font-size:12px;color:var(--text3);text-align:center;padding:12px 0;">Belum ada notifikasi masuk.</div>';
+            counter.textContent = '0 pesan';
+            return;
+        }
+
+        counter.textContent = discordLogs.length + ' pesan';
+        body.innerHTML = discordLogs.slice().reverse().map(log => `
+            <div class="discord-msg">
+                <span class="discord-msg-time">${log.time}</span>
+                <span class="discord-msg-text">${log.msg}</span>
+            </div>
+        `).join('');
+    }
+
+    // ========================
+    // LOGIN ADMIN
+    // ========================
+    function loginProcess() {
+        const user = document.getElementById('in-user').value.trim();
+        const pass = document.getElementById('in-pass').value.trim();
+
+        if (!user || !pass) {
+            showAlert('login-alert', 'danger', 'Username dan password tidak boleh kosong.');
+            return;
+        }
+
+        const admin = adminAccounts.find(a => a.username === user && a.password === pass);
+        if (admin) {
+            currentUser = { role: admin.role, username: admin.username, displayName: admin.displayName };
+            document.getElementById('in-user').value = '';
+            document.getElementById('in-pass').value = '';
+            navigate('dashboard');
+            renderDashboard();
+        } else {
+            showAlert('login-alert', 'danger', 'Username atau password salah.');
+        }
+    }
+
+    // ========================
+    // REGISTER PELAMAR
+    // ========================
+    function registerProcess() {
+        const username = document.getElementById('reg-username').value.trim();
+        const password = document.getElementById('reg-password').value.trim();
+        const confirm  = document.getElementById('reg-confirm').value.trim();
+
+        if (!username || !password || !confirm) {
+            showAlert('register-alert', 'danger', 'Semua field wajib diisi.');
+            return;
+        }
+        if (password.length < 6) {
+            showAlert('register-alert', 'danger', 'Password minimal 6 karakter.');
+            return;
+        }
+        if (password !== confirm) {
+            showAlert('register-alert', 'danger', 'Konfirmasi password tidak cocok.');
+            return;
+        }
+        if (users.find(u => u.username === username) || adminAccounts.find(a => a.username === username)) {
+            showAlert('register-alert', 'danger', 'Username sudah digunakan, pilih yang lain.');
+            return;
+        }
+
+        users.push({ username, password, hasApplied: false, aplikasiIndex: null, discordRole: 'user' });
+        currentUser = { role: 'pelamar', username };
+        document.getElementById('reg-username').value = '';
+        document.getElementById('reg-password').value = '';
+        document.getElementById('reg-confirm').value = '';
+        updateNav();
+        navigate('form');
+        showAlert('form-alert', 'success', 'Akun berhasil dibuat! Silakan lengkapi lamaran Anda.');
+    }
+
+    // ========================
+    // LOGIN PELAMAR
+    // ========================
+    function loginPelamar() {
+        const username = document.getElementById('lp-username').value.trim();
+        const password = document.getElementById('lp-password').value.trim();
+
+        if (!username || !password) {
+            showAlert('login-pelamar-alert', 'danger', 'Username dan password tidak boleh kosong.');
+            return;
+        }
+
+        const user = users.find(u => u.username === username && u.password === password);
+        if (!user) {
+            showAlert('login-pelamar-alert', 'danger', 'Username atau password salah.');
+            return;
+        }
+
+        currentUser = { role: 'pelamar', username };
+        document.getElementById('lp-username').value = '';
+        document.getElementById('lp-password').value = '';
+        updateNav();
+
+        if (user.hasApplied && user.aplikasiIndex !== null) {
+            showStatusPage(user.aplikasiIndex);
+        } else {
+            navigate('form');
+            showAlert('form-alert', 'info', 'Anda belum mengajukan lamaran. Isi formulir di bawah ini.');
+        }
+    }
+
+    // ========================
+    // SUBMIT LAMARAN
+    // ========================
+    function submitForm() {
+        if (!currentUser || currentUser.role !== 'pelamar') {
+            navigate('register');
+            return;
+        }
+
+        const nama   = document.getElementById('form-nama').value.trim();
+        const umur   = document.getElementById('form-umur').value.trim();
+        const kota   = document.getElementById('form-kota').value.trim();
+        const wa     = document.getElementById('form-wa').value.trim();
+        const alasan = document.getElementById('form-alasan').value.trim();
+
+        if (!nama || !umur || !kota || !wa || !alasan) {
+            showAlert('form-alert', 'danger', 'Semua field wajib diisi termasuk Asal Kota.');
+            return;
+        }
+        if (parseInt(umur) < 13 || parseInt(umur) > 60) {
+            showAlert('form-alert', 'danger', 'Umur harus antara 13–60 tahun.');
+            return;
+        }
+
+        const userObj = users.find(u => u.username === currentUser.username);
+        if (userObj && userObj.hasApplied) {
+            showAlert('form-alert', 'danger', 'Anda sudah pernah mengajukan lamaran.');
+            return;
+        }
+
+        const idx = pelamar.length;
+        pelamar.push({
+            nama, umur, kota, wa, alasan,
+            status: 'Menunggu',
+            username: currentUser.username,
+            tanggal: new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' })
+        });
+
+        if (userObj) {
+            userObj.hasApplied = true;
+            userObj.aplikasiIndex = idx;
+        }
+
+        // Kirim notifikasi Discord
+        sendDiscordNotif('new_applicant', { nama, kota, username: currentUser.username });
+
+        document.getElementById('form-nama').value  = '';
+        document.getElementById('form-umur').value  = '';
+        document.getElementById('form-kota').value  = '';
+        document.getElementById('form-wa').value    = '';
+        document.getElementById('form-alasan').value = '';
+
+        showStatusPage(idx);
+    }
+
+    // ========================
+    // STATUS PAGE
+    // ========================
+    function showStatusPage(idx) {
+        const p = pelamar[idx];
+        const statusClass = p.status === 'Diterima' ? 'badge-acc' : p.status === 'Ditolak' ? 'badge-tolak' : 'badge-waiting';
+        const statusIcon  = p.status === 'Diterima' ? 'ti-circle-check' : p.status === 'Ditolak' ? 'ti-circle-x' : 'ti-clock';
+        const statusMsg   = p.status === 'Diterima'
+            ? '<div class="alert alert-success"><i class="ti ti-party-popper"></i> Selamat! Lamaran Anda telah diterima. Tim kami akan segera menghubungi Anda.</div>'
+            : p.status === 'Ditolak'
+            ? '<div class="alert alert-danger"><i class="ti ti-info-circle"></i> Maaf, lamaran Anda belum berhasil kali ini. Tetap semangat!</div>'
+            : '<div class="alert alert-info"><i class="ti ti-clock"></i> Lamaran sedang dalam proses review oleh admin.</div>';
+
+        const userObj = users.find(u => u.username === p.username);
+        const roleInfo = userObj ? DISCORD_ROLES[userObj.discordRole] : DISCORD_ROLES['user'];
+
+        document.getElementById('status-content').innerHTML = `
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+                <div style="width:48px;height:48px;background:rgba(79,110,247,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--accent);flex-shrink:0;">
+                    <i class="ti ti-file-check"></i>
+                </div>
+                <div>
+                    <div class="my-status-title">Status Lamaran Anda</div>
+                    <div class="my-status-sub">Diajukan pada ${p.tanggal}</div>
+                </div>
+            </div>
+            ${statusMsg}
+            <div class="status-detail-row"><span class="label">Nama</span><span>${p.nama}</span></div>
+            <div class="status-detail-row"><span class="label">Umur</span><span>${p.umur} tahun</span></div>
+            <div class="status-detail-row"><span class="label">Asal Kota</span><span><i class="ti ti-map-pin" style="font-size:12px;margin-right:3px;color:var(--text3);"></i>${p.kota}</span></div>
+            <div class="status-detail-row"><span class="label">WhatsApp</span><span>${p.wa}</span></div>
+            <div class="status-detail-row">
+                <span class="label">Status Lamaran</span>
+                <span><span class="badge ${statusClass}"><i class="ti ${statusIcon}"></i> ${p.status}</span></span>
+            </div>
+            <div class="status-detail-row">
+                <span class="label">Role Discord</span>
+                <span><span class="badge" style="background:rgba(88,101,242,0.15);color:#8fa8ff;border:1px solid rgba(88,101,242,0.25);">
+                    <i class="ti ti-brand-discord"></i> ${roleInfo?.label || 'User'}
+                </span></span>
+            </div>
+            <div style="margin-top:16px;padding:12px;background:var(--bg3);border-radius:8px;border-left:2px solid var(--border2);">
+                <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;font-weight:600;">Alasan Bergabung</div>
+                <div style="font-size:14px;color:var(--text2);">${p.alasan}</div>
+            </div>
+        `;
+        navigate('status');
+    }
+
+    // ========================
+    // DASHBOARD RENDER
+    // ========================
+    function renderDashboard() {
+        // Admin info bar
+        const adminInfoBar = document.getElementById('admin-info-bar');
+        const adminRoleLabel = document.getElementById('admin-role-label');
+        const adminRoleDesc = document.getElementById('admin-role-desc');
+
+        if (currentUser && (currentUser.role === 'super-admin' || currentUser.role === 'developer')) {
+            if (currentUser.role === 'super-admin') {
+                adminRoleLabel.innerHTML = `<span class="badge role-super-admin"><i class="ti ti-crown"></i> Super Admin</span>`;
+                adminRoleDesc.textContent = '— Akses penuh: ACC, tolak lamaran, kelola role Discord user';
+            } else {
+                adminRoleLabel.innerHTML = `<span class="badge role-developer"><i class="ti ti-code"></i> Developer</span>`;
+                adminRoleDesc.textContent = '— Akses penuh: ACC, tolak lamaran, kelola role Discord user';
+            }
+        }
+
+        updateDiscordLog();
+
+        const container = document.getElementById('list-pelamar');
+        const filtered = filterMode === 'semua' ? pelamar : pelamar.filter(p => p.status === filterMode);
+
+        document.getElementById('stat-total').textContent = pelamar.length;
+        document.getElementById('stat-acc').textContent   = pelamar.filter(p => p.status === 'Diterima').length;
+        document.getElementById('stat-tolak').textContent = pelamar.filter(p => p.status === 'Ditolak').length;
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="ti ti-clipboard-x"></i>
+                    <p>${pelamar.length === 0 ? 'Belum ada lamaran masuk.' : 'Tidak ada lamaran dengan filter ini.'}</p>
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = `<div class="pelamar-grid">${filtered.map(p => {
+            const realIdx = pelamar.indexOf(p);
+            const userObj = users.find(u => u.username === p.username);
+            const discordRole = userObj ? userObj.discordRole : 'user';
+            const statusClass = p.status === 'Diterima' ? 'badge-acc' : p.status === 'Ditolak' ? 'badge-tolak' : 'badge-waiting';
+            const statusIcon  = p.status === 'Diterima' ? 'ti-circle-check' : p.status === 'Ditolak' ? 'ti-circle-x' : 'ti-clock';
+            const cardBorder  = p.status === 'Diterima' ? 'status-diterima' : p.status === 'Ditolak' ? 'status-ditolak' : 'status-menunggu';
+
+            const roleOptions = ['user', 'member'].map(r =>
+                `<option value="${r}" ${discordRole === r ? 'selected' : ''}>${DISCORD_ROLES[r].label}</option>`
+            ).join('');
+
+            return `
+                <div class="pelamar-card ${cardBorder}" id="card-${realIdx}">
+                    <div class="pelamar-header">
+                        <div>
+                            <div class="pelamar-name">${p.nama}</div>
+                            <div class="pelamar-meta">
+                                <span><i class="ti ti-calendar-event" style="font-size:11px;"></i>${p.umur} tahun</span>
+                                <span><i class="ti ti-map-pin" style="font-size:11px;"></i>${p.kota}</span>
+                                <span><i class="ti ti-brand-whatsapp" style="font-size:11px;"></i>${p.wa}</span>
+                            </div>
+                        </div>
+                        <span class="badge ${statusClass}"><i class="ti ${statusIcon}"></i> ${p.status}</span>
+                    </div>
+                    <div class="pelamar-alasan">"${p.alasan}"</div>
+                    <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">
+                        <i class="ti ti-user" style="font-size:11px;margin-right:3px;"></i>${p.username} &nbsp;·&nbsp;
+                        <i class="ti ti-calendar" style="font-size:11px;margin-right:3px;"></i>${p.tanggal}
+                    </div>
+
+                    <!-- Role Discord -->
+                    <div class="role-section">
+                        <div>
+                            <div class="role-section-label"><i class="ti ti-brand-discord" style="font-size:11px;margin-right:3px;"></i>Role Discord</div>
+                            <div style="font-size:12px;color:var(--text2);margin-top:2px;">
+                                <span id="role-display-${realIdx}" class="badge" style="background:rgba(88,101,242,0.12);color:#8fa8ff;border:1px solid rgba(88,101,242,0.2);">
+                                    ${DISCORD_ROLES[discordRole]?.label || 'User'}
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <select class="role-select" id="role-select-${realIdx}" onchange="changeRole(${realIdx}, this.value)">
+                                ${roleOptions}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pelamar-actions">
+                        <button
+                            class="btn btn-success btn-sm"
+                            onclick="confirmAction(${realIdx}, 'Diterima')"
+                            ${p.status === 'Diterima' ? 'style="opacity:0.45;cursor:default;" disabled' : ''}
+                            title="Terima lamaran & beri role Member">
+                            <i class="ti ti-circle-check"></i> ACC
+                        </button>
+                        <button
+                            class="btn btn-danger btn-sm"
+                            onclick="confirmAction(${realIdx}, 'Ditolak')"
+                            ${p.status === 'Ditolak' ? 'style="opacity:0.45;cursor:default;" disabled' : ''}
+                            title="Tolak lamaran & lepas role">
+                            <i class="ti ti-circle-x"></i> Tolak
+                        </button>
+                        <button class="btn btn-ghost btn-sm" onclick="resetStatus(${realIdx})" title="Reset ke Menunggu">
+                            <i class="ti ti-refresh"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('')}</div>`;
+    }
+
+    function filterPelamar(mode, btn) {
+        filterMode = mode;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderDashboard();
+    }
+
+    // ========================
+    // ROLE MANAGEMENT
+    // ========================
+    function changeRole(idx, newRole) {
+        const p = pelamar[idx];
+        const userObj = users.find(u => u.username === p.username);
+        if (!userObj) return;
+
+        const oldRole = userObj.discordRole;
+        if (oldRole === newRole) return;
+
+        userObj.discordRole = newRole;
+
+        // Update badge display
+        const badge = document.getElementById('role-display-' + idx);
+        if (badge) badge.textContent = DISCORD_ROLES[newRole]?.label || newRole;
+
+        // Notifikasi Discord
+        sendDiscordNotif('role_changed', { username: p.username, oldRole, newRole: DISCORD_ROLES[newRole]?.label || newRole });
+
+        // Update status page jika user ini yang sedang login
+        if (currentUser && currentUser.role === 'pelamar' && currentUser.username === p.username) {
+            const uo = users.find(u => u.username === currentUser.username);
+            if (uo && uo.aplikasiIndex !== null) showStatusPage(uo.aplikasiIndex);
+        }
+
+        updateNav();
+    }
+
+    // ========================
+    // ACC / TOLAK
+    // ========================
+    let pendingAction = null;
+
+    function confirmAction(idx, status) {
+        if (pelamar[idx].status === status) return;
+        pendingAction = { idx, status };
+        const isAcc = status === 'Diterima';
+        document.getElementById('modal-title').textContent = isAcc ? 'Terima Lamaran?' : 'Tolak Lamaran?';
+        document.getElementById('modal-msg').textContent   = `Anda akan ${isAcc ? 'menerima' : 'menolak'} lamaran dari ${pelamar[idx].nama} (${pelamar[idx].kota}). ${isAcc ? 'Role Discord akan otomatis diubah ke Member.' : 'Role Discord akan dikembalikan ke User.'}`;
+        const btn = document.getElementById('modal-confirm-btn');
+        btn.className = `btn ${isAcc ? 'btn-success' : 'btn-danger'}`;
+        btn.textContent = isAcc ? '✓ Terima' : '✗ Tolak';
+        btn.onclick = executeAction;
+        document.getElementById('confirm-modal').classList.add('show');
+    }
+
+    function executeAction() {
+        if (!pendingAction) return;
+        const { idx, status } = pendingAction;
+        pelamar[idx].status = status;
+
+        const p = pelamar[idx];
+        const userObj = users.find(u => u.username === p.username);
+
+        // Auto role: ACC → Member, Tolak → User
+        if (userObj) {
+            if (status === 'Diterima') {
+                userObj.discordRole = 'member';
+                sendDiscordNotif('accepted', p);
+                sendDiscordNotif('role_changed', { username: p.username, oldRole: 'user', newRole: 'Member' });
+            } else if (status === 'Ditolak') {
+                userObj.discordRole = 'user';
+                sendDiscordNotif('rejected', p);
+            }
+        }
+
+        closeModal();
+        renderDashboard();
+
+        // Update status page jika user yg bersangkutan sedang login
+        if (currentUser && currentUser.role === 'pelamar') {
+            const uo = users.find(u => u.username === currentUser.username);
+            if (uo && uo.aplikasiIndex === idx) showStatusPage(idx);
+        }
+        updateNav();
+    }
+
+    function resetStatus(idx) {
+        pelamar[idx].status = 'Menunggu';
+        const p = pelamar[idx];
+        const userObj = users.find(u => u.username === p.username);
+        if (userObj) userObj.discordRole = 'user';
+        renderDashboard();
+    }
+
+    function closeModal() {
+        document.getElementById('confirm-modal').classList.remove('show');
+        pendingAction = null;
+    }
+
+    document.getElementById('confirm-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // ========================
+    // LOGOUT
+    // ========================
+    function logout() {
+        currentUser = null;
+        updateNav();
+        navigate('home');
+    }
+
+    // ========================
+    // INIT
+    // ========================
+    updateNav();
+</script>
+</body>
+</html>
